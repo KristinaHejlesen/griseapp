@@ -1,0 +1,19 @@
+[
+    {
+        "id": "2050",
+        "født": "10.02.26",
+        "lokation": {
+            "stald": "gyltestald",
+            "sti": "1"
+        } 
+    }
+    ,
+     {
+        "id": "2150",
+        "født": "01.02.24",
+        "lokation": {
+            "stald": "drægtighedsstald",
+            "sti": "1"
+        } 
+    }
+]
