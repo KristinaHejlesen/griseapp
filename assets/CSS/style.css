@@ -32,6 +32,11 @@
 
     /* knap border */
     --btn-border: none;
+
+    /* Inaktiv */
+    --action-btn-disabled-color: #E1E8E5;
+    --disabled-text-color: #8A9299;
+    --error-text-color: #C4161C;
 }
 
 button:active {
@@ -48,25 +53,36 @@ button:active {
     border-radius: var(--btn-border-radius);
     border: var(--btn-border);
     color: #eeeeee;
-    
-    /* TEST PADDINGS */
-    margin-top: 8px;
-    padding: 8px 16px;
 }
 
 .drop-down-btn:active {
     background-color: var(--drop-down-pressed-color);
 }
 
+/* Fælles for alle handlingsknapper */
 .action-btn {
     background-color: var(--action-btn-color);
     box-shadow: var(--btn-shadow);
     border-radius: var(--btn-border-radius);
-    border: var(--btn-border);
-    
-    /* TEST PADDINGS */
+    border: 1px solid transparent;
     margin-top: 8px;
     padding: 8px 16px;
+}
+
+/* Kun for den type, der kan vælges (fx Sti nr. 1) */
+.action-btn--selectable.is-active {
+    border: var(--active-btn-border);
+}
+
+.action-btn:disabled {
+    background-color: var(--action-btn-disabled-color);
+    color: var(--disabled-text-color);
+    cursor: not-allowed;
+}
+
+/* Ingen pressed-effekt og ingen aktiv border, når knappen er inaktiv */
+.action-btn:disabled:active {
+    box-shadow: var(--btn-shadow);
 }
 
 .confirm-btn {
@@ -74,10 +90,6 @@ button:active {
     box-shadow: var(--btn-shadow);
     border-radius: var(--btn-border-radius);
     border: var(--btn-border);
-
-    /* TEST PADDINGS */
-    margin-top: 8px;
-    padding: 8px 16px;
 }
 
 .delete-btn {
@@ -85,12 +97,84 @@ button:active {
     box-shadow: var(--btn-shadow);
     border-radius: var(--btn-border-radius);
     border: var(--btn-border);
-
-    /* TEST PADDINGS */
-    margin-top: 8px;
-    padding: 8px 16px;
 }
 
 body {
     background-color: var(--main-bg-color);
+}
+
+/* Navbar styling */
+.navbar {
+    nav {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        background-color: var(--secondary-blue-color);
+        box-shadow: 0 -4px 4px rgba(0, 0, 0, 0.25);
+
+        ul {
+            padding: 0;
+            display: flex;
+            justify-content: space-around;
+
+            li {
+                list-style-type: none;
+            }
+        }
+    }
+}
+
+.modal {
+    border: none;
+    border-radius: var(--btn-border-radius);
+    padding: 0;
+    width: min(90vw, 400px);
+    background-color: var(--main-bg-color);
+    margin: auto;
+}
+
+.modal::backdrop {
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+.modal__tabs {
+    display: flex;
+}
+
+.modal__tab {
+    flex: 1;
+    padding: 16px;
+    border: none;
+    background-color: #DDDDDD;
+    color: var(--primary-blue-color);
+    cursor: pointer;
+}
+
+.modal__tab.is-active {
+    background-color: var(--main-bg-color);
+    font-weight: bold;
+}
+
+.modal__panel {
+    padding: 24px;
+}
+
+.modal__panel form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.modal__close {
+    position: absolute;
+    top: 64px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.modal__error {
+    color: var(--error-text-color);
 }

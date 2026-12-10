@@ -1,12 +1,12 @@
 
 console.log("JavaScript virker");
 // gem en bruger
-async function gemBrugerdata(){
+async function gemBrugerdata() {
     // henter inputfeltet fra index.html
-     const navn = document.getElementById("brugernavn").value;
+    const navn = document.getElementById("brugernavn").value;
     //  henter chekboks 
-     const checkbox = document.getElementById("brugerrettighed").checked;
-     try{
+    const checkbox = document.getElementById("brugerrettighed").checked;
+    try {
         const respons = await fetch("/gembrugerdata", {
             // fortæller her hilken metode der anvendes
             method: "POST",
@@ -20,18 +20,18 @@ async function gemBrugerdata(){
             })
         });
         // hvis responsen ikke er ok, så kastes en fejl som fanges i catch.
-        if(!respons.ok) {
+        if (!respons.ok) {
             throw new Error("bruger blev ikke gemt");
         }
         // det hentede data gemmes i data variabelen og vi fortæller at respons er i text format.
         const data = await respons.text();
         console.log(data);
-     } 
+    }
     //  udskriver fejlen i konsolen
-     catch (error){
+    catch (error) {
         console.log("Fejl:", error);
-     }
-    
+    }
+
 }
 // lytter efter klik på gem bruger knappen
 const gemBrugerBtn = document.getElementById("OpretBrugerBtn");
@@ -54,16 +54,22 @@ async function login(event) {
     const brugere = await hentBruger.json();
     // anvender .find() til at lede efter et brugernavn der matcher det indtastede navn. Klide: https://www.geeksforgeeks.org/javascript/javascript-array-find-method/
     // så vi sprøger om dette find en bruger med et probety navn der matcher det navn der skrevet ind indput feltet. 
-    if (brugere.find(function(bruger){
+    if (brugere.find(function (bruger) {
         return bruger.navn === navn;
-    }))
-  {
-    // næste step her skal modalen lukke
+    })) {
+        // næste step her skal modalen lukke
         console.log("du er logget ind");
     } else {
         // her skal modalen skrive en fejlbesked til brugeren
         console.log("du har ikke en bruger");
     }
+}
+// vi skal nok også i denne måske tjekke om brugeren er driftleder?
+if (brugere.find(function (bruger) { return bruger.navn === navn; })) {
+    document.getElementById("login-modal").close();
+    console.log("du er logget ind");
+} else {
+    document.getElementById("login-fejl").hidden = false;
 }
 // OBS! vi skal nok også i denne måske tjekke om brugeren er driftleder?
 
