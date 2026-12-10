@@ -8,25 +8,31 @@
 <body>
     <div class="formOpretGris">
         <form id="submitGrisData">
-            <label for="idgris">Brugernavn</label>
-            <input id="idgris" type="text" name="idgris" required>
-            <label for="født">Brugernavn</label>
-            <input id="født" type="text" name="født" required>
-            <label for="født">Brugernavn</label>
-            <input id="født" type="text" name="født" required>
-            <button type="submit">Opret gris</button>
-        </form>
-    </div>
-    <div>
-        <form id="submitGrisperiode">
+            <label for="navnGris">Navn:</label>
+            <input id="navnGris" type="text" name="idgris" required>
+
+            <label for="født">Dato grisen er født:</label>
+            <input id="født" type="date" name="født" required>
+
+            <label for="idNummer">Gris id-nummer:</label>
+            <input id="idNummer" type="text" name="id" required>
+
             <label for="startDato">Start dato</label>
             <input type="date" name="startdato">
+
             <label for="slutDato">Slut dato</label>
             <input type="date" name="slutDato">
-            <button>Tildel periode</button>
+
+            <label for="stiOpretGris"></label>
+            <select id="stiOpretGris" name="Stald" id="stald">
+                <option value="">Vælg en sti</option>
+                <option value="sti">sti 1</option>
+                <option value="sti2">sti 2</option>
+                <option value="sti3">sti 3</option>
+                <option value="sti4">sti 4</option>
+            </select>
+            <button id="submitOpretgrisbtn" type="submit">Opret gris</button>
         </form>
-    </div>
-    <!-- om det skal være et a eller button?  -->
-    <a href="">Tildel stald</a>
+           <!--  -->
 </body>
 </html>
