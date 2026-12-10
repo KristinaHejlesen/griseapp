@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+
 :root {
     /* Main font farve */
     color: #171717;
@@ -37,6 +39,35 @@
     --action-btn-disabled-color: #E1E8E5;
     --disabled-text-color: #8A9299;
     --error-text-color: #C4161C;
+
+    /* Aftande */
+    --body-padding: 20px;
+    --component-padding-sm: 25px;
+    --component-padding-md: 50px;
+
+    /* Font */
+    font-family: "Inter", sans-serif;;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+.header-lvl-1 {
+    background-color: var(--primary-blue-color);
+    color: white;
+    padding: var(--body-padding) 0;
+    font-size: 26px;
+    text-align: center;
+}
+
+.header-card {
+    margin: 0 0 var(--body-padding) 0;
+    font-size: 20px;
+    color: var(--primary-blue-color);
+    font-weight: bold;
 }
 
 button:active {
@@ -101,13 +132,18 @@ button:active {
 
 body {
     background-color: var(--main-bg-color);
+    padding-inline: var(--body-padding);
+    padding-bottom: 80px;
+    margin: 0;
 }
 
 /* Navbar styling */
 .navbar {
     nav {
-        position: absolute;
+        position: fixed;
         bottom: 0;
+        left: 0;
+        right: 0;
         width: 100%;
         background-color: var(--secondary-blue-color);
         box-shadow: 0 -4px 4px rgba(0, 0, 0, 0.25);
@@ -123,6 +159,10 @@ body {
         }
     }
 }
+
+/*  */
+/* MODAL */
+/*  */
 
 .modal {
     border: none;
@@ -177,4 +217,32 @@ body {
 
 .modal__error {
     color: var(--error-text-color);
+}
+
+/*  */
+/* OPRET GRIS */
+/*  */
+
+.card {
+    border-radius: var(--btn-border-radius);
+    background-color: var(--secondary-blue-color);
+    padding: 25px;
+    box-shadow: var(--btn-shadow);
+}
+
+.card-label-and-input {
+    display: flex;
+    flex-direction: column;
+    margin: var(--body-padding) 0;
+
+    label {
+        margin: 0 0 5px 5px;
+    }
+
+    input {
+        border: 1px solid #999999;
+        border-radius: var(--btn-border-radius);
+        height: 30px;
+        padding: 10px;
+    }
 }

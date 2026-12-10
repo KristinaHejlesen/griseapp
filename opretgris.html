@@ -1,29 +1,60 @@
 <!DOCTYPE html>
 <html lang="da">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="./assets/JS/app.js" defer></script>
+    <script src="./assets/JS/main.js" defer></script>
     <link rel="stylesheet" href="./assets/CSS/style.css">
     <title>Opret gris</title>
 </head>
+
 <body>
-    <div class="formOpretGris">
+
+    <div class="navbar">
+        <nav>
+            <ul>
+                <li><button id="hjem-knap"><a href="/">HJEM</a></button></li>
+                <li><button id="opret-gris-knap"><a href="/opretgris">OPRET GRIS</a></button></li>
+                <li><button id="login-knap">LOGIN</button></li>
+            </ul>
+        </nav>
+    </div>
+
+    <h1 class="header-lvl-1">Opret gris</h1>
+
+    <div class="formOpretGris card">
         <form id="submitGrisData">
-            <label for="navnGris">Navn:</label>
-            <input id="navnGris" type="text" name="idgris" required>
+            <h3 class="header-card">Generel information</h3>
+            <div class="card-label-and-input">
+                <label for="navnGris">Navn:</label>
+                <input id="navnGris" type="text" name="idgris" required>
+            </div>
 
-            <label for="født">Dato grisen er født:</label>
-            <input id="født" type="date" name="født" required>
+            <div class="card-label-and-input">
+                <label for="født">Dato grisen er født:</label>
+                <input id="født" type="date" name="født" required>
+            </div>
+            
+            <div class="card-label-and-input">
+                <label for="idNummer">Gris id-nummer:</label>
+                <input id="idNummer" type="text" name="id" required>
+            </div>
+            
+            <h3 class="header-card">Opholdsperiode</h3>
+            
+            <div class="card-label-and-input">
+                <label for="startDato">Start dato</label>
+                <input id="startdato" type="date" name="startdato">
+            </div>
+            
+            <div class="card-label-and-input">
+                <label for="slutDato">Slut dato</label>
+                <input id="slutdato" type="date" name="slutDato">
+            </div>
 
-            <label for="idNummer">Gris id-nummer:</label>
-            <input id="idNummer" type="text" name="id" required>
-
-            <label for="startDato">Start dato</label>
-            <input id="startdato" type="date" name="startdato">
-
-            <label for="slutDato">Slut dato</label>
-            <input id="slutdato" type="date" name="slutDato">
+            <h3 class="header-card">Tildelstald</h3>
 
             <label for="stiOpretGris"></label>
             <select id="stiOpretGris" name="Stald" id="stald">
@@ -35,6 +66,7 @@
             </select>
             <button id="submitOpretgrisbtn" type="submit">Opret gris</button>
         </form>
-           <!--  -->
+        <!--  -->
 </body>
+
 </html>
