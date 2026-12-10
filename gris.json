@@ -1,19 +1,45 @@
 [
-    {
-        "id": "2050",
-        "født": "10.02.26",
-        "lokation": {
-            "stald": "gyltestald",
-            "sti": "1"
-        } 
-    }
-    ,
-     {
-        "id": "2150",
-        "født": "01.02.24",
-        "lokation": {
-            "stald": "drægtighedsstald",
-            "sti": "1"
-        } 
-    }
+  {
+    "navnGris": "test",
+    "idNummer": "20",
+    "startdato": "2026-12-11",
+    "slutdato": "2026-12-25",
+    "stiOpretGris": "sti4"
+  },
+  {
+    "navnGris": "test",
+    "idNummer": "20",
+    "startdato": "2026-12-11",
+    "slutdato": "2026-12-25",
+    "stiOpretGris": "sti2"
+  },
+  {
+    "navnGris": "Gris",
+    "idNummer": "32",
+    "startdato": "2026-12-19",
+    "slutdato": "2026-12-26",
+    "stiOpretGris": "sti1"
+  },
+  {
+    "navnGris": "Gurli",
+    "idNummer": "50",
+    "startdato": "2026-12-20",
+    "slutdato": "2026-12-26",
+    "stiOpretGris": "sti3"
+  },
+  {
+    "navnGris": "Gurli2",
+    "idNummer": "10",
+    "startdato": "2026-12-10",
+    "slutdato": "2026-12-27",
+    "stiOpretGris": "sti"
+  },
+  {
+    "navnGris": "Gris4",
+    "idNummer": "15",
+    "født": "2026-12-01",
+    "startdato": "2026-12-12",
+    "slutdato": "2026-12-25",
+    "stiOpretGris": "sti1"
+  }
 ]

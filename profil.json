@@ -1,34 +1,6 @@
 [
   {
-    "navn": "Hans Henrik",
-    "rettighed": true
-  },
-  {
-    "navn": "Ole",
-    "brugerrettighed": true
-  },
-  {
     "navn": "Martin",
-    "brugerrettighed": false
-  },
-  {
-    "navn": "Martin",
-    "brugerrettighed": false
-  },
-  {
-    "navn": "Bent",
-    "brugerrettighed": false
-  },
-  {
-    "navn": "Martine",
-    "brugerrettighed": true
-  },
-  {
-    "navn": "Maja",
-    "brugerrettighed": false
-  },
-  {
-    "navn": "test4",
     "brugerrettighed": true
   }
 ]

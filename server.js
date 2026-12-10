@@ -22,14 +22,32 @@ const server = http.createServer((req, res) => {
                     res.writeHead(200,
                         { "Content-Type": "text/html" });
                     // indholdet af filen bliver her sendt til browseren og kaldet afsluttes.
-                    res.end(data);
-                }
-            });
-            break;
-        // læser css filen
-        case "/assets/CSS/style.css":
-            fs.readFile("./assets/CSS/style.css", (error, data) => {
-                if (error) {
+                res.end(data);
+            }
+        });
+    break;
+    case "/opretgris":
+            fs.readFile("./opretgris.html", (error, data) => {
+                // hvis der sker en fejl
+                if(error){
+                    // .writHead er en metode der sender en respons header til browseren den kan indeholde en status kode , en besked og headers. Kilde: https://www.geeksforgeeks.org/node-js/node-js-response-writehead-method/
+                    // .writeHead bruges her til at fortælle browseren hvilken status kode der skal sendes, her er det 500 som fortæller at der er serveren der har lavet en fejl. 
+                    res.writeHead(500);
+                    // her sendes beskeden og kaldet afsluttes.
+                    res.end("der er sket en fejl ved hentning af forsiden");
+                } else {
+                    // her fortæller vi at indholdet af file er text/html
+                res.writeHead(200, 
+                    {"Content-Type": "text/html"});
+                    // indholdet af filen bliver her sendt til browseren og kaldet afsluttes.
+                res.end(data);
+            }
+        });
+    break;
+    // læser css filen
+    case "/assets/CSS/style.css":
+        fs.readFile("./assets/CSS/style.css", (error, data) => {
+                 if(error){
                     res.writeHead(500);
                     res.end("der er sket en fejl ved indlæsning af css fil");
                 } else {
@@ -134,10 +152,55 @@ const server = http.createServer((req, res) => {
             }
             break;
 
-        // hvis alle case's fejler, så er default at serveren skal udsende en fejl 404 at siden ikke er fundet.
-        default:
-            res.writeHead(404);
-            res.end("siden blev ikke fundet");
+        case "/gemGris":
+             if(req.method === "POST"){
+                // tom variabel som vi kan gemme data her brugernavn som browseren sender.
+                let body ="";
+                // anvender .on til at lytte efter stykker/chunks data som browseren sender.
+                req.on("data", chunk => {
+                    // her lægges det modtagne data/brugernavn i vores variabel body.
+                    body += chunk;
+                });
+                // anvender .on til at lytte efter hændelsen "end" som fortæller at browseren har sendt alt data. Når det sker, så kan vi gemme data i profil.json
+                req.on("end", () =>{
+                    // gemme det hentede data i et JavaScript objekt ved at bruge JSON.parse.
+                    const grisdata =JSON.parse(body);
+                    // læser filen 
+                    fs.readFile("./gris.json", (error,data) =>{
+                    if(error){
+                        res.writeHead(500);
+                        res.end("gris data kan ikke hentes");
+                    return;
+                    }
+                    // gemmer det hentede data/brugernavn i Javascript format
+                    let gris = JSON.parse(data);
+                    // skubber objektet brugerdata, med array metoden .push ind i arrayet.
+                    gris.push(grisdata);
+                    // nu skal vi have serveren til at skrive indholdet ind/gemme det i vores gris.json. her kan vi anvende det indbyggede writefile.
+                    fs.writeFile(
+                        // fortæller hvilken fil vi ønsker at skrive det til
+                        "gris.json",
+                        // nu skal vores javaScript array omdannes til json og det kan vi anvende JSON.stringify til, så det kan skrives ind i vores .json fil. Metoden tager imod tre argumenter, data som er vores bruger, filtering som vi sætter til null, og 2 betyder mellemrum med to tegn, det gør det nemmere for os at læse data i vores JSON fil.
+                        JSON.stringify(gris, null, 2), (error) => {
+                        if (error) {
+                            res.writeHead(500); 
+                            res.end("der er desværre sket en fejl, brugerdata er ikke gemt")
+                            return;
+                        }
+                        res.writeHead(200);
+                        res.end("grise data blev gemt");
+                        }
+                );
+                });
+            });
+            }
+            break;
+
+
+    // hvis alle case's fejler, så er default at serveren skal udsende en fejl 404 at siden ikke er fundet.
+    default:
+        res.writeHead(404);
+        res.end("siden blev ikke fundet");
     }
 });
 
