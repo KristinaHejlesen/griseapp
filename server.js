@@ -41,8 +41,12 @@ function hentStaldeMedPladser(callback) {
 
 // opretter serveren
 const server = http.createServer((req, res) => {
+    // laver adressen om til et URL-objekt, så vi kan skille stien (pathname) fra det der står efter ?
+    // fx bliver /hentSti?id=gyltestald-1 til pathname /hentSti og id gyltestald-1
+    const url = new URL(req.url, "http://localhost:3000");
+
     // vælger her at anvende switch da jeg synes det gør koden mere overskuelig at læse end en masse if og if else.
-    switch (req.url) {
+    switch (url.pathname) {
         case "/":
             // før hentede vi fs modulet, her bruger vi det til at hente index.html og med .readFile læser serveren filen.
             fs.readFile("./index.html", (error, data) => {
@@ -76,6 +80,19 @@ const server = http.createServer((req, res) => {
                     res.writeHead(200,
                         { "Content-Type": "text/html" });
                     // indholdet af filen bliver her sendt til browseren og kaldet afsluttes.
+                    res.end(data);
+                }
+            });
+            break;
+        // sender sti-siden til browseren
+        case "/sti":
+            fs.readFile("./stier.html", (error, data) => {
+                if (error) {
+                    res.writeHead(500);
+                    res.end("der er sket en fejl ved hentning af sti-siden");
+                } else {
+                    res.writeHead(200,
+                        { "Content-Type": "text/html" });
                     res.end(data);
                 }
             });
@@ -206,6 +223,64 @@ const server = http.createServer((req, res) => {
                 });
             } else {
                 // fortæller browseren at kun GET er tilladt
+                res.writeHead(405);
+                res.end("kun GET metode er tilladt");
+            }
+            break;
+
+        // sender en bestemt sti og de grise der står i den, fx /hentSti?id=gyltestald-1
+        case "/hentSti":
+            if (req.method === "GET") {
+                // læser id'et efter ? i adressen
+                const stiId = url.searchParams.get("id");
+
+                hentStaldeMedPladser((error, stalde) => {
+                    if (error) {
+                        res.writeHead(500);
+                        res.end("stalde kan ikke hentes");
+                        return;
+                    }
+
+                    // finder både stien og den stald den hører til
+                    let fundetStald = null;
+                    let fundetSti = null;
+                    for (const stald of stalde) {
+                        for (const sti of stald.stier) {
+                            if (sti.id === stiId) {
+                                fundetStald = stald;
+                                fundetSti = sti;
+                            }
+                        }
+                    }
+
+                    // 404 = ikke fundet
+                    if (!fundetSti) {
+                        res.writeHead(404);
+                        res.end("stien findes ikke");
+                        return;
+                    }
+
+                    fs.readFile("./gris.json", (error, data) => {
+                        if (error) {
+                            res.writeHead(500);
+                            res.end("gris data kan ikke hentes");
+                            return;
+                        }
+                        // beholder kun de grise der står i den valgte sti
+                        const grise = JSON.parse(data).filter(g => g.stiOpretGris === stiId);
+
+                        res.writeHead(200, { "Content-Type": "application/json" });
+                        res.end(JSON.stringify({
+                            stald: fundetStald.navn,
+                            navn: fundetSti.navn,
+                            kapacitet: fundetSti.kapacitet,
+                            optaget: fundetSti.optaget,
+                            ledige: fundetSti.ledige,
+                            grise: grise
+                        }));
+                    });
+                });
+            } else {
                 res.writeHead(405);
                 res.end("kun GET metode er tilladt");
             }

@@ -65,5 +65,13 @@
     "startdato": "2026-12-17",
     "slutdato": "2026-12-17",
     "stiOpretGris": "gyltestald-1"
+  },
+  {
+    "navnGris": "Mike",
+    "idNummer": "48",
+    "født": "2026-08-12",
+    "startdato": "2026-12-01",
+    "slutdato": "2026-12-26",
+    "stiOpretGris": "gyltestald-1"
   }
 ]

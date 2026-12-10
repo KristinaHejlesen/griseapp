@@ -1,11 +1,35 @@
 <!DOCTYPE html>
 <html lang="da">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grise stier</title>
+    <script src="./assets/JS/app.js" defer></script>
+    <link rel="stylesheet" href="./assets/CSS/style.css">
+    <title>Sti</title>
 </head>
+
 <body>
-    
+
+    <div class="navbar">
+        <nav>
+            <ul>
+                <li><button id="hjem-knap"><a href="/">HJEM</a></button></li>
+                <li><button id="opret-gris-knap"><a href="/opretgris">OPRET GRIS</a></button></li>
+                <li><button id="login-knap">LOGIN</button></li>
+            </ul>
+        </nav>
+    </div>
+
+    <a class="tilbage-link" href="/">← Tilbage</a>
+
+    <div class="sti-header">
+        <h1 id="sti-titel"></h1>
+        <p id="sti-pladser"></p>
+    </div>
+
+    <div id="gris-liste"></div>
+
 </body>
+
 </html>

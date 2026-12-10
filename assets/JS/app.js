@@ -1,4 +1,3 @@
-
 console.log("JavaScript virker");
 // gem en bruger
 async function gemBrugerdata() {
@@ -123,20 +122,14 @@ async function gemEnGris(event) {
 // husker hvilken sti brugeren har valgt. null betyder at der ikke er valgt noget endnu
 let valgtStiId = null;
 
-// henter stalde og stier fra serveren og bygger listen
-async function hentStalde() {
-    // finder det tomme element i opretgris.html som listen skal bygges ind i
-    const liste = document.getElementById("stald-liste");
-    // stopper hvis vi ikke er på siden med formularen
-    if (!liste) return;
-
-    // beder serveren om stalde og laver svaret om til et JavaScript array
-    const respons = await fetch("/hentStalde");
-    const stalde = await respons.json();
-
-    // tømmer listen og nulstiller valget, så alt bygges forfra
+// bygger dropdowns med stalde og stier ind i et element.
+// liste: elementet dropdowns skal bygges ind i
+// stalde: listen med stalde fra serveren
+// vedStiKlik: en funktion der bestemmer hvad der sker, når man klikker på en sti
+// deaktiverFulde: true på opret-siden (fulde stier kan ikke vælges), false på oversigten
+function byggStaldeListe(liste, stalde, vedStiKlik, deaktiverFulde) {
+    // tømmer listen, så alt bygges forfra
     liste.innerHTML = "";
-    valgtStiId = null;
 
     // en løkke pr. stald
     for (const stald of stalde) {
@@ -175,16 +168,12 @@ async function hentStalde() {
             stiKnap.type = "button";
             stiKnap.classList.add("action-btn", "action-btn--selectable", "sti-knap");
             stiKnap.textContent = sti.navn + " →";
-            // en fuld sti kan ikke vælges, og så får den den grå disabled-stil fra css
-            stiKnap.disabled = sti.ledige <= 0;
+            // fulde stier er kun disabled, hvis deaktiverFulde er true. Så får de den grå disabled-stil fra css
+            stiKnap.disabled = deaktiverFulde && sti.ledige <= 0;
 
+            // det der sker ved klik bestemmes af funktionen vi fik med ind udefra
             stiKnap.addEventListener("click", function () {
-                // fjerner is-active fra alle sti-knapper i hele listen, så kun én er valgt ad gangen
-                liste.querySelectorAll(".sti-knap").forEach(k => k.classList.remove("is-active"));
-                // giver den knap der blev klikket på is-active, så den får en border
-                stiKnap.classList.add("is-active");
-                // gemmer id'et, så formularen kan sende det med til serveren
-                valgtStiId = sti.id;
+                vedStiKlik(sti, stiKnap);
             });
 
             // teksten under knappen med antal ledige pladser
@@ -206,5 +195,115 @@ async function hentStalde() {
         liste.appendChild(staldBox);
     }
 }
+
+// opret-siden: klik på en sti vælger den til grisen
+async function hentStalde() {
+    // finder det tomme element i opretgris.html som listen skal bygges ind i
+    const liste = document.getElementById("stald-liste");
+    // stopper hvis vi ikke er på siden med formularen
+    if (!liste) return;
+
+    // beder serveren om stalde og laver svaret om til et JavaScript array
+    const respons = await fetch("/hentStalde");
+    const stalde = await respons.json();
+
+    // nulstiller valget, hver gang listen bygges forfra
+    valgtStiId = null;
+
+    byggStaldeListe(liste, stalde, function (sti, knap) {
+        // fjerner is-active fra alle sti-knapper, så kun én er valgt ad gangen
+        liste.querySelectorAll(".sti-knap").forEach(k => k.classList.remove("is-active"));
+        // giver den knap der blev klikket på is-active, så den får en border
+        knap.classList.add("is-active");
+        // gemmer id'et, så formularen kan sende det med til serveren
+        valgtStiId = sti.id;
+    }, true);
+}
 // bygger listen når siden indlæses
 hentStalde();
+
+// forsiden: klik på en sti sender brugeren videre til siden med grisene i stien
+async function hentStaldeOversigt() {
+    const liste = document.getElementById("stald-oversigt");
+    // stopper hvis vi ikke er på forsiden
+    if (!liste) return;
+
+    const respons = await fetch("/hentStalde");
+    const stalde = await respons.json();
+
+    byggStaldeListe(liste, stalde, function (sti) {
+        // sender stiens id med i adressen, så den næste side ved hvilken sti der skal vises
+        window.location.href = "/sti?id=" + sti.id;
+    }, false);
+}
+hentStaldeOversigt();
+
+// formaterer en dato fra "2026-12-11" til "11/12/2026"
+function formaterDato(dato) {
+    // hvis datoen mangler (feltet er ikke required), så vises en tankestreg
+    if (!dato) return "–";
+    return dato.split("-").reverse().join("/");
+}
+
+// sti-siden: henter grisene i den valgte sti og laver et card til hver
+async function hentSti() {
+    const titel = document.getElementById("sti-titel");
+    // stopper hvis vi ikke er på sti-siden
+    if (!titel) return;
+
+    // læser id'et fra adressen, fx /sti?id=gyltestald-1
+    const stiId = new URLSearchParams(window.location.search).get("id");
+
+    const respons = await fetch("/hentSti?id=" + encodeURIComponent(stiId));
+    if (!respons.ok) {
+        titel.textContent = "Stien blev ikke fundet";
+        return;
+    }
+    const sti = await respons.json();
+
+    // udfylder den blå overskrift
+    titel.textContent = sti.stald + ", " + sti.navn;
+    document.getElementById("sti-pladser").textContent = sti.ledige + " ud af " + sti.kapacitet + " ledige";
+
+    const liste = document.getElementById("gris-liste");
+    liste.innerHTML = "";
+
+    // hvis stien er tom, så får brugeren en besked
+    if (sti.grise.length === 0) {
+        const tom = document.createElement("p");
+        tom.textContent = "Der er ingen grise i denne sti endnu";
+        liste.appendChild(tom);
+    }
+
+    // et card pr. gris
+    for (const gris of sti.grise) {
+        const card = document.createElement("div");
+        card.classList.add("gris-card");
+
+        // overskriften på cardet er id-nummer og navn
+        const navn = document.createElement("h2");
+        navn.textContent = gris.idNummer + " " + gris.navnGris;
+
+        // hjælpefunktion der laver en række med en tekst til venstre og en værdi til højre
+        function lavRaekke(tekst, vaerdi) {
+            const raekke = document.createElement("div");
+            raekke.classList.add("gris-raekke");
+            const venstre = document.createElement("span");
+            venstre.textContent = tekst;
+            const hoejre = document.createElement("span");
+            hoejre.textContent = vaerdi;
+            raekke.append(venstre, hoejre);
+            return raekke;
+        }
+
+        // "I sti siden" bruger startdato fra opholdsperioden
+        card.append(
+            navn,
+            lavRaekke("Fødsel", formaterDato(gris.født)),
+            lavRaekke("I sti siden", formaterDato(gris.startdato))
+        );
+        liste.appendChild(card);
+    }
+}
+// bygger siden når den indlæses
+hentSti();
