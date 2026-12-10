@@ -1,0 +1,96 @@
+:root {
+    /* Main font farve */
+    color: #171717;
+
+    /* Baggrundsfarve */
+    --main-bg-color: #F9F8F8;
+
+    /* Websidens farver */
+    --primary-blue-color: #425367;
+    --secondary-blue-color: #E9F0EF;
+    --card-color: #E6EAEF;
+
+    /* Knap farver */
+    --drop-down-bg-color: #425367;
+    --drop-down-pressed-color: #48525E;
+
+    --action-btn-color: #C6D9D2;
+    --delete-btn-color: #FFFFFF;
+
+    --confirm-btn-color: #83C074;
+    --caution-btn-color: #FF5356;
+
+    --btn-border: 1px solid #999999;
+    --active-btn-border: 1px solid #425367;
+
+    /* Knap shadows */
+    --btn-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+    --btn-shadow-pressed: inset 0 4px 4px rgba(0, 0, 0, 0.25);
+
+    /* Knap border-radius */
+    --btn-border-radius: 8px;
+
+    /* knap border */
+    --btn-border: none;
+}
+
+button:active {
+    box-shadow: var(--btn-shadow-pressed);
+}
+
+.active {
+    border: var(--action-btn-color);
+}
+
+.drop-down-btn {
+    background-color: var(--drop-down-bg-color);
+    box-shadow: var(--btn-shadow);
+    border-radius: var(--btn-border-radius);
+    border: var(--btn-border);
+    color: #eeeeee;
+    
+    /* TEST PADDINGS */
+    margin-top: 8px;
+    padding: 8px 16px;
+}
+
+.drop-down-btn:active {
+    background-color: var(--drop-down-pressed-color);
+}
+
+.action-btn {
+    background-color: var(--action-btn-color);
+    box-shadow: var(--btn-shadow);
+    border-radius: var(--btn-border-radius);
+    border: var(--btn-border);
+    
+    /* TEST PADDINGS */
+    margin-top: 8px;
+    padding: 8px 16px;
+}
+
+.confirm-btn {
+    background-color: var(--confirm-btn-color);
+    box-shadow: var(--btn-shadow);
+    border-radius: var(--btn-border-radius);
+    border: var(--btn-border);
+
+    /* TEST PADDINGS */
+    margin-top: 8px;
+    padding: 8px 16px;
+}
+
+.delete-btn {
+    background-color: var(--delete-btn-color);
+    box-shadow: var(--btn-shadow);
+    border-radius: var(--btn-border-radius);
+    border: var(--btn-border);
+
+    /* TEST PADDINGS */
+    margin-top: 8px;
+    padding: 8px 16px;
+}
+
+body {
+    background-color: var(--main-bg-color);
+}
