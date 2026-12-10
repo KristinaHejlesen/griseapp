@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="da">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,8 +11,19 @@
 </head>
 
 <body>
+
+    <div class="navbar">
+        <nav>
+            <ul>
+                <li><button id="hjem-knap">HJEM</button></li>
+                <li><button id="opret-gris-knap">OPRET GRIS</button></li>
+                <li><button id="login-knap">LOGIN</button></li>
+            </ul>
+        </nav>
+    </div>
+
     <h1>Grise app</h1>
-    <div class="modalLogin">
+    <!-- <div class="modalLogin">
         <form id="loginSubmit">
             <label for="loginBrugernavn">Brugernavn</label>
             <input id="loginBrugernavn" type="text" name="navn" required>
@@ -25,14 +37,46 @@
             <label for="rettigheder">Er du driftleder?</label>
             <input type="checkbox" id="brugerrettighed">
             <button id="OpretBrugerBtn" type="button">Opret bruger</button>
-        
+
         </form>
-    </div>
-   
-    <button class="drop-down-btn">DROP DOWN</button>
-    <button class="action-btn">HANDLINGS KNAP</button>
-    <button class="confirm-btn">BEKRÆFT KNAP</button>
-    <button class="delete-btn">ANNULLER KNAP</button>
+    </div> -->
+
+    <dialog id="login-modal" class="modal">
+        <div class="modal__tabs">
+            <button type="button" class="modal__tab is-active" data-tab="login">Login</button>
+            <button type="button" class="modal__tab" data-tab="opret">Opret</button>
+        </div>
+
+        <button type="button" id="modal-luk" class="modal__close" aria-label="Luk">✕</button>
+
+        <!-- Login -->
+        <div class="modal__panel" id="panel-login">
+            <form id="loginSubmit">
+                <label for="loginBrugernavn">Brugernavn</label>
+                <input id="loginBrugernavn" type="text" name="navn" required>
+
+                <label for="loginKode">Adgangskode</label>
+                <input id="loginKode" type="password" name="kode">
+
+                <p id="login-fejl" class="modal__error" hidden>Du har ikke en bruger</p>
+                <button type="submit" class="confirm-btn">Login</button>
+            </form>
+        </div>
+
+        <!-- Opret -->
+        <div class="modal__panel" id="panel-opret" hidden>
+            <form>
+                <label for="brugernavn">Brugernavn</label>
+                <input id="brugernavn" type="text" name="navn" required>
+
+                <label for="rettigheder">Er du driftleder?</label>
+                <input type="checkbox" id="brugerrettighed">
+
+                <button id="OpretBrugerBtn" type="button" class="confirm-btn">Opret</button>
+            </form>
+        </div>
+    </dialog>
 
 </body>
+
 </html>
