@@ -1,0 +1,37 @@
+[
+  {
+    "id": "gyltestald",
+    "navn": "Gyltestald",
+    "stier": [
+      { "id": "gyltestald-1", "navn": "Sti nr. 1", "kapacitet": 10 },
+      { "id": "gyltestald-2", "navn": "Sti nr. 2", "kapacitet": 10 },
+      { "id": "gyltestald-3", "navn": "Sti nr. 3", "kapacitet": 10 }
+    ]
+  },
+  {
+    "id": "loebsstald",
+    "navn": "Løbsstald",
+    "stier": [
+      { "id": "loebsstald-1", "navn": "Sti nr. 1", "kapacitet": 8 },
+      { "id": "loebsstald-2", "navn": "Sti nr. 2", "kapacitet": 8 }
+    ]
+  },
+  {
+    "id": "draegtighedsstald",
+    "navn": "Drægtighedsstald",
+    "stier": [
+      { "id": "draegtighedsstald-1", "navn": "Sti nr. 1", "kapacitet": 8 },
+      { "id": "draegtighedsstald-2", "navn": "Sti nr. 2", "kapacitet": 6 },
+      { "id": "draegtighedsstald-3", "navn": "Sti nr. 3", "kapacitet": 9 },
+      { "id": "draegtighedsstald-4", "navn": "Sti nr. 4", "kapacitet": 10 }
+    ]
+  },
+  {
+    "id": "farestald",
+    "navn": "Farestald",
+    "stier": [
+      { "id": "farestald-1", "navn": "Sti nr. 1", "kapacitet": 8 },
+      { "id": "farestald-2", "navn": "Sti nr. 2", "kapacitet": 8 }
+    ]
+  }
+]

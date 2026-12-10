@@ -41,5 +41,29 @@
     "startdato": "2026-12-12",
     "slutdato": "2026-12-25",
     "stiOpretGris": "sti1"
+  },
+  {
+    "navnGris": "Bent",
+    "idNummer": "32",
+    "født": "2026-01-01",
+    "startdato": "2026-12-09",
+    "slutdato": "2026-12-24",
+    "stiOpretGris": "gyltestald-1"
+  },
+  {
+    "navnGris": "Konrald",
+    "idNummer": "34",
+    "født": "2026-12-03",
+    "startdato": "2026-12-14",
+    "slutdato": "2026-12-21",
+    "stiOpretGris": "gyltestald-3"
+  },
+  {
+    "navnGris": "William",
+    "idNummer": "42",
+    "født": "2026-12-01",
+    "startdato": "2026-12-17",
+    "slutdato": "2026-12-17",
+    "stiOpretGris": "gyltestald-1"
   }
 ]
