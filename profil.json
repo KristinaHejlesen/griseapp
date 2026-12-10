@@ -18,5 +18,17 @@
   {
     "navn": "Bent",
     "brugerrettighed": false
+  },
+  {
+    "navn": "Martine",
+    "brugerrettighed": true
+  },
+  {
+    "navn": "Maja",
+    "brugerrettighed": false
+  },
+  {
+    "navn": "test4",
+    "brugerrettighed": true
   }
 ]
