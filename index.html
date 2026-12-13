@@ -6,8 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Grise app</title>
     <link rel="stylesheet" href="./assets/CSS/style.css">
-    <script src="./assets/JS/app.js" defer></script>
     <script src="./assets/JS/main.js" defer></script>
+    <script src="./assets/JS/app.js" defer></script>
 </head>
 
 <body>
@@ -25,42 +25,6 @@
     <h1>Grise app</h1>
 
     <div id="stald-oversigt"></div>
-
-    <dialog id="login-modal" class="modal">
-        <div class="modal__tabs">
-            <button type="button" class="modal__tab is-active" data-tab="login">Login</button>
-            <button type="button" class="modal__tab" data-tab="opret">Opret</button>
-        </div>
-
-        <button type="button" id="modal-luk" class="modal__close" aria-label="Luk">✕</button>
-
-        <!-- Login -->
-        <div class="modal__panel" id="panel-login">
-            <form id="loginSubmit">
-                <label for="loginBrugernavn">Brugernavn</label>
-                <input id="loginBrugernavn" type="text" name="navn" required>
-
-                <label for="loginKode">Adgangskode</label>
-                <input id="loginKode" type="password" name="kode">
-
-                <p id="login-fejl" class="modal__error" hidden>Du har ikke en bruger</p>
-                <button type="submit" class="confirm-btn">Login</button>
-            </form>
-        </div>
-
-        <!-- Opret -->
-        <div class="modal__panel" id="panel-opret" hidden>
-            <form>
-                <label for="brugernavn">Brugernavn</label>
-                <input id="brugernavn" type="text" name="navn" required>
-
-                <label for="rettigheder">Er du driftleder?</label>
-                <input type="checkbox" id="brugerrettighed">
-
-                <button id="OpretBrugerBtn" type="button" class="confirm-btn">Opret</button>
-            </form>
-        </div>
-    </dialog>
 
 </body>
 

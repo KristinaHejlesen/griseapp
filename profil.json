@@ -2,5 +2,13 @@
   {
     "navn": "Martin",
     "brugerrettighed": true
+  },
+  {
+    "navn": "Assistent Alan",
+    "brugerrettighed": false
+  },
+  {
+    "navn": "Driftleder Dennis",
+    "brugerrettighed": true
   }
 ]

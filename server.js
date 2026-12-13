@@ -2,6 +2,23 @@
 const http = require("http");
 // henter fs modulet der er indbygget i node.js som står for filesystem
 const fs = require("fs");
+// henter crypto modulet som også er indbygget i node.js. Vi bruger det til at lave tilfældige session-noegler
+const crypto = require("crypto");
+
+// her husker serveren hvem der er logget ind. Nøglen er en tilfældig tekst som browseren har i sin cookie,
+// og værdien er brugerens navn. Når serveren genstarter, bliver alle logget ud
+const sessioner = new Map();
+
+// reglerne for hvilke stalde en gris må flyttes til (det naturlige forløb).
+// noeglen er stalden grisen står i, og værdien er de stalde den må flyttes til.
+// at flytte en gris mellem stier i samme stald er altid tilladt, så det står ikke her.
+// vil vi ændre reglerne, så er det her vi gør det.
+const tilladteFlyt = {
+    gyltestald: ["loebsstald"],
+    loebsstald: ["draegtighedsstald"],
+    draegtighedsstald: ["farestald"],
+    farestald: []
+};
 
 // funktion der henter stalde og stier fra stalde.json og tæller hvor mange grise der er i hver sti.
 // callback er en funktion vi kalder når vi er færdige. Den får enten en fejl, eller listen med stalde.
@@ -39,12 +56,108 @@ function hentStaldeMedPladser(callback) {
     });
 }
 
+// finder en sti og den stald den hører til ud fra stiens id.
+// giver et objekt med både stald og sti tilbage, eller null hvis stien ikke findes.
+function findStiOgStald(stalde, stiId) {
+    for (const stald of stalde) {
+        for (const sti of stald.stier) {
+            if (sti.id === stiId) {
+                return { stald: stald, sti: sti };
+            }
+        }
+    }
+    return null;
+}
+
+// giver dagens dato som tekst i samme format som datofelterne, fx "2026-12-13"
+function idagSomTekst() {
+    const nu = new Date();
+    // getMonth tæller fra 0, så vi lægger 1 til. padStart sætter et 0 foran, så 3 bliver til 03
+    const maaned = String(nu.getMonth() + 1).padStart(2, "0");
+    const dag = String(nu.getDate()).padStart(2, "0");
+    return nu.getFullYear() + "-" + maaned + "-" + dag;
+}
+
+// laver cookien fra browseren om til et objekt, fx "session=abc; andet=1" bliver til { session: "abc", andet: "1" }
+function laesCookies(req) {
+    const cookies = {};
+    const tekst = req.headers.cookie || "";
+    tekst.split(";").forEach(del => {
+        const stykker = del.trim().split("=");
+        if (stykker[0]) {
+            cookies[stykker[0]] = stykker.slice(1).join("=");
+        }
+    });
+    return cookies;
+}
+
+// finder den bruger der er logget ind ud fra cookien. Giver null hvis ingen er logget ind.
+// rettigheden slås op i profil.json hver gang, så en ændring i filen virker med det samme
+function hentBruger(req, callback) {
+    const navn = sessioner.get(laesCookies(req).session);
+    if (!navn) {
+        callback(null, null);
+        return;
+    }
+    fs.readFile("./profil.json", (error, data) => {
+        if (error) {
+            callback(error);
+            return;
+        }
+        const bruger = JSON.parse(data).find(b => b.navn === navn) || null;
+        callback(null, bruger);
+    });
+}
+
+// stopper forespørgslen hvis brugeren ikke må det. Ellers kaldes naeste, som er det der skal ske bagefter.
+// 401 = ikke logget ind, 403 = logget ind men ikke tilladt
+function kraevLogin(req, res, kraevDriftleder, naeste) {
+    hentBruger(req, (error, bruger) => {
+        if (error) {
+            req.resume();
+            res.writeHead(500);
+            res.end("brugerdata kan ikke hentes");
+            return;
+        }
+        if (!bruger) {
+            req.resume();
+            res.writeHead(401);
+            res.end("du skal være logget ind");
+            return;
+        }
+        if (kraevDriftleder && bruger.brugerrettighed !== true) {
+            req.resume();
+            res.writeHead(403);
+            res.end("kun en driftleder må registrere en gris død");
+            return;
+        }
+        naeste(bruger);
+    });
+}
+
+// de adresser der kræver login. true betyder at man også skal være driftleder
+const beskyttet = {
+    "/gemGris": false,
+    "/flytGris": false,
+    "/sletGris": true
+};
+
 // opretter serveren
 const server = http.createServer((req, res) => {
     // laver adressen om til et URL-objekt, så vi kan skille stien (pathname) fra det der står efter ?
     // fx bliver /hentSti?id=gyltestald-1 til pathname /hentSti og id gyltestald-1
     const url = new URL(req.url, "http://localhost:3000");
 
+    // beskyttede adresser tjekkes først. Er brugeren ikke logget ind (eller ikke driftleder hvor det kræves), stopper vi her
+    if (req.method === "POST" && beskyttet[url.pathname] !== undefined) {
+        kraevLogin(req, res, beskyttet[url.pathname], () => haandter(req, res, url));
+    } else {
+        haandter(req, res, url);
+    }
+});
+
+// her bliver adressen behandlet
+function haandter(req, res, url) {
     // vælger her at anvende switch da jeg synes det gør koden mere overskuelig at læse end en masse if og if else.
     switch (url.pathname) {
         case "/":
@@ -136,31 +249,84 @@ const server = http.createServer((req, res) => {
                 }
             });
             break;
-        // henter bruger data fra profil.json og sender det til browseren.
-        case "/hentBrugerData":
-            if (req.method === "GET") {
+        // login. Browseren sender { navn }. Findes brugeren i profil.json, får browseren en cookie med en tilfældig noegle
+        case "/login":
+            if (req.method === "POST") {
+                let body = "";
+                req.on("data", chunk => {
+                    body += chunk;
+                });
+                req.on("end", () => {
+                    let logindata;
+                    try {
+                        logindata = JSON.parse(body);
+                    } catch (fejl) {
+                        res.writeHead(400);
+                        res.end("ugyldig data");
+                        return;
+                    }
+                    fs.readFile("./profil.json", (error, data) => {
+                        if (error) {
+                            res.writeHead(500);
+                            res.end("brugerdata kan ikke hentes");
+                            return;
+                        }
+                        // .find() leder efter et brugernavn der matcher det indtastede navn
+                        const bruger = JSON.parse(data).find(b => b.navn === logindata.navn);
+                        if (!bruger) {
+                            res.writeHead(401);
+                            res.end("du har ikke en bruger");
+                            return;
+                        }
+                        // randomUUID laver en lang tilfældig tekst, som ikke kan gættes
+                        const noegle = crypto.randomUUID();
+                        sessioner.set(noegle, bruger.navn);
+                        res.writeHead(200, {
+                            "Content-Type": "application/json",
+                            // HttpOnly = javascript i browseren kan ikke læse cookien. Uden Max-Age forsvinder den når browseren lukkes
+                            "Set-Cookie": "session=" + noegle + "; HttpOnly; Path=/; SameSite=Strict"
+                        });
+                        res.end(JSON.stringify({ navn: bruger.navn, brugerrettighed: bruger.brugerrettighed === true }));
+                    });
+                });
+            } else {
+                res.writeHead(405);
+                res.end("kun POST metode er tilladt");
+            }
+            break;
 
-                fs.readFile("./profil.json", (error, data) => {
+        // fortæller browseren hvem der er logget ind. null betyder at ingen er logget ind
+        case "/minBruger":
+            if (req.method === "GET") {
+                hentBruger(req, (error, bruger) => {
                     if (error) {
                         res.writeHead(500);
                         res.end("brugerdata kan ikke hentes");
-                    } else {
-                        res.writeHead(200, {
-                            "content-type": "application/json"
-                        });
-                        // data sendes til browseren og kaldet afsluttes.
-                        res.end(data);
-
+                        return;
                     }
+                    res.writeHead(200, { "Content-Type": "application/json" });
+                    res.end(JSON.stringify(bruger ? { navn: bruger.navn, brugerrettighed: bruger.brugerrettighed === true } : null));
                 });
             } else {
-                // Fortæller browser at der kun må anvendes GET til at hente brugerdata
                 res.writeHead(405);
                 res.end("kun GET metode er tilladt");
             }
             break;
 
+        // log ud. Serveren glemmer noeglen, og cookien bliver slettet i browseren
+        case "/logout":
+            if (req.method === "POST") {
+                sessioner.delete(laesCookies(req).session);
+                // Max-Age=0 fortæller browseren at cookien skal slettes med det samme
+                res.writeHead(200, { "Set-Cookie": "session=; HttpOnly; Path=/; SameSite=Strict; Max-Age=0" });
+                res.end("du er logget ud");
+            } else {
+                res.writeHead(405);
+                res.end("kun POST metode er tilladt");
+            }
+            break;
 
+        // opretter en bruger i profil.json. Browseren sender { navn, brugerrettighed }
         case "/gembrugerdata":
             if (req.method === "POST") {
                 // tom variabel som vi kan gemme data her brugernavn som browseren sender.
@@ -172,8 +338,22 @@ const server = http.createServer((req, res) => {
                 });
                 // anvender .on til at lytte efter hændelsen "end" som fortæller at browseren har sendt alt data. Når det sker, så kan vi gemme data i profil.json
                 req.on("end", () => {
-                    // gemme det hentede data i et JavaScript objekt ved at bruge JSON.parse.
-                    const brugerdata = JSON.parse(body);
+                    // gemme det hentede data i et JavaScript objekt ved at bruge JSON.parse. try/catch sørger for at serveren ikke går ned ved ugyldig data
+                    let brugerdata;
+                    try {
+                        brugerdata = JSON.parse(body);
+                    } catch (fejl) {
+                        res.writeHead(400);
+                        res.end("ugyldig data");
+                        return;
+                    }
+                    // fjerner mellemrum i enderne, og stopper hvis der ikke er skrevet et navn
+                    const navn = String(brugerdata.navn || "").trim();
+                    if (!navn) {
+                        res.writeHead(400);
+                        res.end("du skal skrive et brugernavn");
+                        return;
+                    }
                     // læser filen 
                     fs.readFile("./profil.json", (error, data) => {
                         if (error) {
@@ -183,13 +363,19 @@ const server = http.createServer((req, res) => {
                         }
                         // gemmer det hentede data/brugernavn i Javascript format
                         let bruger = JSON.parse(data);
-                        // skubber objektet brugerdata, med array metoden .push ind i arrayet.
-                        bruger.push(brugerdata);
+                        // to brugere må ikke have samme navn, for rettighederne hænger på navnet
+                        if (bruger.some(b => b.navn === navn)) {
+                            res.writeHead(409);
+                            res.end("brugernavnet er allerede i brug");
+                            return;
+                        }
+                        // skubber den nye bruger, med array metoden .push ind i arrayet. brugerrettighed er kun true hvis boksen var sat
+                        bruger.push({ navn: navn, brugerrettighed: brugerdata.brugerrettighed === true });
                         // nu skal vi have serveren til at skrive indholdet ind/gemme det i vores profil.json. her kan vi anvende det indbyggede writefile.
                         fs.writeFile(
                             // fortæller hvilken fil vi ønsker at skrive det til
                             "profil.json",
-                            // nu skal vores javaScript array omdannes til json og det kan vi anvende JSON.stringify til, så det kan skrives ind i vores .json fil. Metoden tager imod tre argumenter, data som er vores bruger, filtering som vi sætter til null, og 2 betyder mellemrum med to tegn, det gør det nemmere for os at læse data i vores JSON fil.
+                            // JSON.stringify laver vores JavaScript array om til json, så det kan skrives i filen. null er filtering, og 2 betyder mellemrum med to tegn, det gør det nemmere for os at læse data i vores JSON fil.
                             JSON.stringify(bruger, null, 2), (error) => {
                                 if (error) {
                                     res.writeHead(500);
@@ -202,6 +388,9 @@ const server = http.createServer((req, res) => {
                         );
                     });
                 });
+            } else {
+                res.writeHead(405);
+                res.end("kun POST metode er tilladt");
             }
             break;
 
@@ -242,19 +431,10 @@ const server = http.createServer((req, res) => {
                     }
 
                     // finder både stien og den stald den hører til
-                    let fundetStald = null;
-                    let fundetSti = null;
-                    for (const stald of stalde) {
-                        for (const sti of stald.stier) {
-                            if (sti.id === stiId) {
-                                fundetStald = stald;
-                                fundetSti = sti;
-                            }
-                        }
-                    }
+                    const fundet = findStiOgStald(stalde, stiId);
 
                     // 404 = ikke fundet
-                    if (!fundetSti) {
+                    if (!fundet) {
                         res.writeHead(404);
                         res.end("stien findes ikke");
                         return;
@@ -271,11 +451,14 @@ const server = http.createServer((req, res) => {
 
                         res.writeHead(200, { "Content-Type": "application/json" });
                         res.end(JSON.stringify({
-                            stald: fundetStald.navn,
-                            navn: fundetSti.navn,
-                            kapacitet: fundetSti.kapacitet,
-                            optaget: fundetSti.optaget,
-                            ledige: fundetSti.ledige,
+                            stald: fundet.stald.navn,
+                            navn: fundet.sti.navn,
+                            kapacitet: fundet.sti.kapacitet,
+                            optaget: fundet.sti.optaget,
+                            ledige: fundet.sti.ledige,
+                            // de stalde en gris fra denne stald må flyttes til (stalden selv er altid med)
+                            // browseren bruger listen til at gøre ikke-tilladte stier grå
+                            tilladteStalde: [fundet.stald.id].concat(tilladteFlyt[fundet.stald.id] || []),
                             grise: grise
                         }));
                     });
@@ -308,26 +491,18 @@ const server = http.createServer((req, res) => {
                         }
 
                         // finder den sti som grisen skal placeres i
-                        // vi starter med null, og hvis vi finder en sti med samme id, så gemmer vi den her
-                        let valgtSti = null;
-                        for (const stald of stalde) {
-                            for (const sti of stald.stier) {
-                                if (sti.id === grisdata.stiOpretGris) {
-                                    valgtSti = sti;
-                                }
-                            }
-                        }
+                        const fundet = findStiOgStald(stalde, grisdata.stiOpretGris);
 
                         // 400 = forkert forespørgsel, 409 = konflikt (stien er fuld)
-                        // hvis valgtSti stadig er null, så findes stien ikke i stalde.json
-                        if (!valgtSti) {
+                        // hvis fundet er null, så findes stien ikke i stalde.json
+                        if (!fundet) {
                             res.writeHead(400);
                             res.end("stien findes ikke");
                             return;
                         }
                         // hvis der ikke er flere ledige pladser, så afviser vi grisen
                         // det er serveren der har det sidste ord, så reglen ikke kan omgås fra browseren
-                        if (valgtSti.ledige <= 0) {
+                        if (fundet.sti.ledige <= 0) {
                             res.writeHead(409);
                             res.end("stien er fuld");
                             return;
@@ -342,6 +517,14 @@ const server = http.createServer((req, res) => {
                             }
                             // laver filens tekst om til et array
                             let gris = JSON.parse(data);
+
+                            // id-nummeret bruges til at finde grisen når den skal flyttes eller slettes, så det skal være unikt
+                            if (gris.some(g => g.idNummer === grisdata.idNummer)) {
+                                res.writeHead(409);
+                                res.end("id-nummer findes allerede");
+                                return;
+                            }
+
                             // tilføjer den nye gris bagerst i arrayet
                             gris.push(grisdata);
                             // skriver hele arrayet tilbage til gris.json, med 2 mellemrum så det er læsbart
@@ -357,6 +540,168 @@ const server = http.createServer((req, res) => {
                         });
                     });
                 });
+            } else {
+                res.writeHead(405);
+                res.end("kun POST metode er tilladt");
+            }
+            break;
+
+        // flytter en gris til en anden sti. browseren sender { idNummer, stiId }
+        case "/flytGris":
+            if (req.method === "POST") {
+                let body = "";
+                req.on("data", chunk => {
+                    body += chunk;
+                });
+                req.on("end", () => {
+                    // try/catch fanger det hvis browseren sender noget der ikke er gyldig json, så serveren ikke går ned
+                    let flytdata;
+                    try {
+                        flytdata = JSON.parse(body);
+                    } catch (fejl) {
+                        res.writeHead(400);
+                        res.end("ugyldig data");
+                        return;
+                    }
+
+                    hentStaldeMedPladser((error, stalde) => {
+                        if (error) {
+                            res.writeHead(500);
+                            res.end("stalde kan ikke hentes");
+                            return;
+                        }
+
+                        fs.readFile("./gris.json", (error, data) => {
+                            if (error) {
+                                res.writeHead(500);
+                                res.end("gris data kan ikke hentes");
+                                return;
+                            }
+                            const gris = JSON.parse(data);
+
+                            // finder de grise der har det id-nummer, som browseren sendte
+                            const fundneGrise = gris.filter(g => g.idNummer === flytdata.idNummer);
+                            if (fundneGrise.length === 0) {
+                                res.writeHead(404);
+                                res.end("grisen findes ikke");
+                                return;
+                            }
+                            // hvis flere grise har samme id-nummer (fx gamle testdata), kan vi ikke vide hvilken der skal flyttes.
+                            // så stopper vi i stedet for at flytte den forkerte
+                            if (fundneGrise.length > 1) {
+                                res.writeHead(409);
+                                res.end("flere grise har id-nummer " + flytdata.idNummer + " i gris.json. Ret det først, så hvert id-nummer kun findes én gang");
+                                return;
+                            }
+                            const grisen = fundneGrise[0];
+
+                            // nu = der hvor grisen står nu, ny = der hvor den skal hen
+                            const nu = findStiOgStald(stalde, grisen.stiOpretGris);
+                            const ny = findStiOgStald(stalde, flytdata.stiId);
+
+                            if (!ny) {
+                                res.writeHead(400);
+                                res.end("stien findes ikke");
+                                return;
+                            }
+                            if (grisen.stiOpretGris === flytdata.stiId) {
+                                res.writeHead(400);
+                                res.end("grisen står allerede i den sti");
+                                return;
+                            }
+                            // reglen: en gris må kun flyttes til en stald på listen i tilladteFlyt (eller blive i sin egen stald)
+                            // 403 = forbudt
+                            if (nu && nu.stald.id !== ny.stald.id && !(tilladteFlyt[nu.stald.id] || []).includes(ny.stald.id)) {
+                                res.writeHead(403);
+                                res.end("en gris kan ikke flyttes fra " + nu.stald.navn + " til " + ny.stald.navn);
+                                return;
+                            }
+                            // stien skal have plads
+                            if (ny.sti.ledige <= 0) {
+                                res.writeHead(409);
+                                res.end("stien er fuld");
+                                return;
+                            }
+
+                            // alt er i orden, så grisen får den nye sti og filen gemmes
+                            // grisen ligger kun én gang i gris.json, så når stiId ændres, er den automatisk væk fra den gamle sti
+                            grisen.stiOpretGris = flytdata.stiId;
+                            // "I sti siden" skal vise hvornår grisen kom ind i den nye sti, så vi gemmer dagens dato
+                            grisen.iStiSiden = idagSomTekst();
+                            fs.writeFile("gris.json", JSON.stringify(gris, null, 2), (error) => {
+                                if (error) {
+                                    res.writeHead(500);
+                                    res.end("der er desværre sket en fejl, grisen er ikke flyttet");
+                                    return;
+                                }
+                                res.writeHead(200);
+                                res.end("grisen blev flyttet");
+                            });
+                        });
+                    });
+                });
+            } else {
+                res.writeHead(405);
+                res.end("kun POST metode er tilladt");
+            }
+            break;
+
+        // sletter en gris helt fra gris.json (registrer død). browseren sender { idNummer }
+        case "/sletGris":
+            if (req.method === "POST") {
+                let body = "";
+                req.on("data", chunk => {
+                    body += chunk;
+                });
+                req.on("end", () => {
+                    let sletdata;
+                    try {
+                        sletdata = JSON.parse(body);
+                    } catch (fejl) {
+                        res.writeHead(400);
+                        res.end("ugyldig data");
+                        return;
+                    }
+
+                    fs.readFile("./gris.json", (error, data) => {
+                        if (error) {
+                            res.writeHead(500);
+                            res.end("gris data kan ikke hentes");
+                            return;
+                        }
+                        const gris = JSON.parse(data);
+
+                        // tæller hvor mange grise der har det id-nummer, som browseren sendte
+                        const antal = gris.filter(g => g.idNummer === sletdata.idNummer).length;
+                        if (antal === 0) {
+                            res.writeHead(404);
+                            res.end("grisen findes ikke");
+                            return;
+                        }
+                        // hvis flere grise har samme id-nummer, ville vi slette dem alle sammen, så vi stopper her
+                        if (antal > 1) {
+                            res.writeHead(409);
+                            res.end("flere grise har id-nummer " + sletdata.idNummer + " i gris.json. Ret det først, så hvert id-nummer kun findes én gang");
+                            return;
+                        }
+
+                        // filter beholder alle grise undtagen den der skal slettes
+                        const resten = gris.filter(g => g.idNummer !== sletdata.idNummer);
+
+                        fs.writeFile("gris.json", JSON.stringify(resten, null, 2), (error) => {
+                            if (error) {
+                                res.writeHead(500);
+                                res.end("der er desværre sket en fejl, grisen er ikke slettet");
+                                return;
+                            }
+                            res.writeHead(200);
+                            res.end("grisen blev slettet");
+                        });
+                    });
+                });
+            } else {
+                res.writeHead(405);
+                res.end("kun POST metode er tilladt");
             }
             break;
 
@@ -366,7 +711,7 @@ const server = http.createServer((req, res) => {
             res.writeHead(404);
             res.end("siden blev ikke fundet");
     }
-});
+}
 
 // starter server på port 3000
 // Obs note til os selv - for at starte serveren skal man skrive i terminalen: node server.js

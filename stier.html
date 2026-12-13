@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="./assets/JS/main.js" defer></script>
     <script src="./assets/JS/app.js" defer></script>
     <link rel="stylesheet" href="./assets/CSS/style.css">
     <title>Sti</title>
@@ -29,6 +30,20 @@
     </div>
 
     <div id="gris-liste"></div>
+
+    <dialog id="doed-modal" class="modal">
+        <div class="doed-indhold">
+            <h2>Advarsel</h2>
+            <p>
+                Du er ved at registrere, at <strong id="doed-gris"></strong> er død.
+                Soen fjernes fra <strong id="doed-sti"></strong> i <strong id="doed-stald"></strong>,
+                og pladsen bliver ledig.
+            </p>
+            <p>Er du sikker på, at du vil fortsætte?</p>
+            <button type="button" id="doed-bekraeft" class="caution-btn">registrer død</button>
+            <button type="button" id="doed-annuller" class="delete-btn">Annuller</button>
+        </div>
+    </dialog>
 
 </body>
 

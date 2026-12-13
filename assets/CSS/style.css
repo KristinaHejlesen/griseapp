@@ -336,3 +336,123 @@ body {
     grid-template-columns: 1fr 1fr;
     margin-top: 16px;
 }
+
+/*  */
+/* GRIS-CARD: FOLDER UD MED FLYT OG REGISTRER DØD */
+/*  */
+
+.gris-info {
+    cursor: pointer;
+}
+
+.gris-handlinger {
+    display: none;
+    margin-top: var(--body-padding);
+}
+
+.gris-card.is-open .gris-handlinger {
+    display: block;
+}
+
+.gris-handlinger .action-btn,
+.gris-handlinger .delete-btn {
+    width: 100%;
+    padding: 16px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.gris-handlinger .delete-btn {
+    margin-top: 16px;
+}
+
+.flyt-liste {
+    margin-top: 8px;
+}
+
+.caution-btn {
+    background-color: var(--caution-btn-color);
+    box-shadow: var(--btn-shadow);
+    border-radius: var(--btn-border-radius);
+    border: var(--btn-border);
+}
+
+.doed-indhold {
+    padding: 24px;
+    text-align: center;
+}
+
+.doed-indhold h2 {
+    margin-top: 0;
+}
+
+.doed-indhold button {
+    display: block;
+    width: 70%;
+    margin: 16px auto 0 auto;
+    padding: 12px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/*  */
+/* LOGIN OG RETTIGHEDER */
+/*  */
+
+/* inaktiv knap i navbaren, fx OPRET GRIS når man ikke er logget ind. Fungerer også for et ikon, hvis det bruger currentColor */
+.navbar button:disabled {
+    color: var(--disabled-text-color);
+    cursor: not-allowed;
+}
+
+.navbar button:disabled a {
+    color: var(--disabled-text-color);
+    text-decoration: none;
+}
+
+/* knap der ikke må bruges. Registrer død er hvid, så den får samme grå stil som de andre inaktive knapper */
+.delete-btn:disabled {
+    background-color: var(--action-btn-disabled-color);
+    color: var(--disabled-text-color);
+    cursor: not-allowed;
+}
+
+/* teksten der forklarer hvorfor en knap er grå */
+.rettighed-tekst {
+    margin: 8px 0 0 0;
+    font-size: 14px;
+    color: var(--disabled-text-color);
+}
+
+/* opret-formularen når man ikke er logget ind */
+.er-inaktiv {
+    opacity: 0.5;
+}
+
+/* profil-modalen */
+.profil-modal .modal__close {
+    top: 12px;
+}
+
+.profil-indhold {
+    text-align: center;
+}
+
+.profil-indhold h2 {
+    margin-top: 0;
+}
+
+.profil-indhold button {
+    display: block;
+    width: 70%;
+    margin: 16px auto 0 auto;
+    padding: 12px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
