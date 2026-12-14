@@ -122,6 +122,9 @@ button:active {
     box-shadow: var(--btn-shadow);
     border-radius: var(--btn-border-radius);
     border: var(--btn-border);
+    padding: 16px;
+    font-size: 16px;
+    font-weight: bold;
 }
 
 .delete-btn {
@@ -198,6 +201,7 @@ body {
 
 .modal__panel {
     padding: 24px;
+    height: 400px;
 }
 
 .modal__panel form {
@@ -403,6 +407,23 @@ body {
 /* LOGIN OG RETTIGHEDER */
 /*  */
 
+#loginSubmit, #opretBrugerForm {
+    padding: calc(var(--body-padding) * 2) var(--body-padding);
+}
+
+.opret-check-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+
+    > #brugerrettighed {
+        height: 25px;
+        width: 25px;
+        border-radius: var(--btn-border-radius);
+    }
+}
+
 /* inaktiv knap i navbaren, fx OPRET GRIS når man ikke er logget ind. Fungerer også for et ikon, hvis det bruger currentColor */
 .navbar button:disabled {
     color: var(--disabled-text-color);
@@ -455,4 +476,358 @@ body {
     font-size: 16px;
     font-weight: bold;
     cursor: pointer;
+}
+
+/*  */
+/* NAVBAR (bygges af main.js) */
+/*  */
+
+.navbar nav ul {
+    margin: 0;
+    padding: 10px 0 12px 0;
+}
+
+.nav-punkt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 80px;
+    padding: 0;
+    background: none;
+    border: none;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary-blue-color);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.nav-ikon {
+    width: 40px;
+    height: 40px;
+    background-color: currentColor;
+    -webkit-mask-image: var(--ikon);
+    mask-image: var(--ikon);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+
+.nav-punkt.er-inaktiv-nav {
+    color: var(--disabled-text-color);
+    cursor: not-allowed;
+}
+
+/*  */
+/* DESKTOP-LAYOUT (forsiden på skærme fra 900px og op) */
+/*  */
+
+/* på mobil er alt der kun hører til desktop skjult. Mobil-designet er uændret */
+.desktop-header,
+.desktop-layout {
+    display: none;
+}
+
+/* farver til antal ledige pladser */
+.ledige-gron {
+    color: #2E7D32;
+}
+
+.ledige-orange {
+    color: #D2691E;
+}
+
+.ledige-roed {
+    color: var(--error-text-color);
+}
+
+@media (min-width: 900px) {
+
+    /* alt herunder er i rem, så hele desktop-siden skalerer, når html-teksten bliver større.
+       Størrelsen vokser med skærmbredden: 16px ved 900px, ca. 19px ved 1440px og højst 26px */
+    html {
+        font-size: clamp(16px, 0.9vw + 6px, 26px);
+    }
+
+    /* mobil-delene skjules */
+    .navbar,
+    .mobil-titel,
+    #stald-oversigt {
+        display: none;
+    }
+
+    /* headeren øverst */
+    .desktop-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 4.375rem;
+        padding: 0 5vw;
+        margin: 0 calc(var(--body-padding) * -1);
+        background-color: var(--secondary-blue-color);
+    }
+
+    .header-logo {
+        font-size: 1.5rem;
+        font-weight: 800;
+        letter-spacing: 0.125rem;
+        color: var(--primary-blue-color);
+        text-decoration: none;
+    }
+
+    .header-bruger {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.25rem;
+        font-weight: normal;
+    }
+
+    /* teksten "Login" er en knap når man ikke er logget ind */
+    #header-tekst {
+        cursor: default;
+    }
+
+    .header-knap {
+        display: flex;
+        padding: 0;
+        background: none;
+        border: none;
+        color: var(--primary-blue-color);
+        cursor: pointer;
+    }
+
+    .header-knap .nav-ikon {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    /* på forsiden fylder siden hele bredden, så header og indhold selv bestemmer afstanden */
+    .forside {
+        padding-inline: 0;
+        padding-bottom: 2.5rem;
+    }
+
+    .forside .desktop-header {
+        margin: 0;
+    }
+
+    .desktop-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(16rem, 24vw, 21.25rem);
+        gap: 2.5rem;
+        align-items: start;
+        max-width: 93.75rem;
+        margin: 0 auto;
+        padding: 0 5vw;
+    }
+
+    .desktop-titel {
+        margin: 2rem 0;
+        text-align: center;
+        font-size: 2.25rem;
+    }
+
+    /* fire kolonner, én pr. stald */
+    #desktop-oversigt {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.25rem;
+        align-items: start;
+    }
+
+    .desktop-stald-navn {
+        margin: 0;
+        padding: 1.25rem 0.4rem;
+        background-color: var(--primary-blue-color);
+        color: white;
+        text-align: center;
+        font-size: clamp(0.95rem, 1.6vw, 1.25rem);
+        overflow-wrap: anywhere;
+        font-weight: normal;
+    }
+
+    .desktop-sti {
+        margin-top: 1.5rem;
+    }
+
+    .desktop-sti-navn {
+        margin: 0;
+        padding: 0.75rem 0.625rem;
+        background-color: var(--secondary-blue-color);
+        border-radius: var(--btn-border-radius);
+        box-shadow: var(--btn-shadow);
+        text-align: center;
+        font-size: 1.25rem;
+        font-weight: normal;
+    }
+
+    .desktop-sti .ledige-pladser {
+        font-size: 0.75rem;
+        font-weight: normal;
+    }
+
+    /* grisene i en sti: to og to ved siden af hinanden */
+    .desktop-grise {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.625rem;
+        margin-top: 0.75rem;
+    }
+
+    .gris-maerke {
+        padding: 0.375rem 0.5rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-family: inherit;
+        font-size: 0.8125rem;
+        font-weight: normal;
+        background-color: white;
+        border: 1px solid #999999;
+        border-radius: 0.25rem;
+        cursor: pointer;
+    }
+
+    /* den valgte gris. Samme border som de valgte stier på mobil */
+    .gris-maerke.is-active {
+        border: var(--active-btn-border);
+        font-weight: bold;
+    }
+
+    /* forklaringen nederst */
+    .desktop-forklaring {
+        display: flex;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+        margin-top: 2.5rem;
+        font-size: 0.8125rem;
+        font-weight: normal;
+    }
+
+    .desktop-forklaring span {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .farve {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    .farve--gron {
+        background-color: #A8DD9F;
+    }
+
+    .farve--orange {
+        background-color: #F8CDB0;
+    }
+
+    .farve--roed {
+        background-color: #E88080;
+    }
+
+    /* panelet til højre */
+    .desktop-panel {
+        position: sticky;
+        top: 1.25rem;
+        margin-top: 2rem;
+        padding: 1.5rem;
+        border: 1px solid #C4C9CE;
+        border-radius: var(--btn-border-radius);
+        max-height: calc(100vh - 2.5rem);
+        overflow-y: auto;
+    }
+
+    .panel-overskrift {
+        margin: 0 0 1rem 0;
+        text-align: center;
+        font-size: 1.5rem;
+        color: var(--primary-blue-color);
+    }
+
+    .panel-placering {
+        margin: 0 0 0.25rem 0;
+        text-align: center;
+        font-weight: normal;
+    }
+
+    .panel-tilbage {
+        display: block;
+        margin-bottom: 0.75rem;
+        padding: 0;
+        background: none;
+        border: none;
+        font-family: inherit;
+        font-size: 0.875rem;
+        cursor: pointer;
+    }
+
+    /* formularen i panelet er smallere end på mobil, så der er mindre luft mellem felterne */
+    .desktop-panel .card-label-and-input {
+        margin: 0.75rem 0;
+    }
+
+    .desktop-panel .stald {
+        margin: 0.75rem 0;
+    }
+
+    .desktop-panel .stald-knap {
+        padding: 0.875rem 1.25rem;
+        font-size: 1rem;
+    }
+
+    #submitOpretgrisbtn {
+        display: block;
+        margin: 1rem auto 0 auto;
+        padding: 0.625rem 1.5rem;
+    }
+
+    /* cardet i profilen: ingen ekstra luft over det */
+    .desktop-panel .gris-card {
+        margin-top: 0.75rem;
+    }
+
+    /* tekster og felter, der ellers har faste størrelser i style.css, skal også med op */
+    .desktop-panel label,
+    .desktop-panel input,
+    .desktop-panel .gris-raekke,
+    .desktop-panel .rettighed-tekst,
+    .desktop-panel .modal__error,
+    .desktop-panel #sti-fejl {
+        font-size: 1rem;
+    }
+
+    .desktop-panel input {
+        height: 2.4rem;
+    }
+
+    .desktop-panel .sti-knap,
+    .desktop-panel .action-btn,
+    .desktop-panel .delete-btn,
+    .desktop-panel .gris-card h2,
+    .desktop-panel .ledige-pladser {
+        font-size: 1rem;
+    }
+
+    .desktop-panel .gris-card h2 {
+        font-size: 1.25rem;
+    }
+
+    .desktop-panel .gris-raekke {
+        margin-top: 0.75rem;
+    }
+}
+
+/* smalle desktops (900-1199px): kolonnerne er smalle, så grisene står under hinanden i stedet for to og to */
+@media (min-width: 900px) and (max-width: 1199px) {
+    .desktop-grise {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

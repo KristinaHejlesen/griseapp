@@ -65,6 +65,8 @@ async function gemEnGris(event) {
         grisForm.reset();
         // henter listen igen, så antallet af ledige pladser er opdateret
         hentStalde();
+        // på desktop skal overblikket til venstre også opdateres (funktionen ligger i desktop.js)
+        if (typeof opdaterDesktop === "function") opdaterDesktop();
     }
     catch (error) {
         console.log("Fejl:", error);
@@ -222,6 +224,153 @@ function lavRaekke(tekst, vaerdi) {
 let grisDerSkalSlettes = null;
 // og det sted på cardet hvor en fejlbesked kan vises
 let doedFejl = null;
+// og hvad der skal ske bagefter (siden bygges forfra. På sti-siden og på desktop er det to forskellige funktioner)
+let efterDoed = null;
+
+// laver ét gris-card med knapper til at flytte og registrere død.
+// gris: grisen cardet er til
+// sti: oplysninger om stien grisen står i (fra /hentSti)
+// kanFlytte / kanSlette: om brugeren har rettighed til det (ellers er knapperne grå)
+// efterAendring: funktionen der kaldes, når en gris er flyttet eller slettet, så siden kan bygges forfra
+// altidAaben: true i profil-panelet på desktop, hvor cardet skal stå åbent hele tiden
+function lavGrisCard(gris, sti, kanFlytte, kanSlette, liste, efterAendring, altidAaben) {
+    const card = document.createElement("div");
+    card.classList.add("gris-card");
+
+    // øverste del af cardet med oplysningerne. Et klik her folder cardet ud
+    const info = document.createElement("div");
+    info.classList.add("gris-info");
+
+    // overskriften på cardet er id-nummer og navn
+    const navn = document.createElement("h2");
+    navn.textContent = gris.idNummer + " " + gris.navnGris;
+
+    // "I sti siden" er datoen grisen blev flyttet hertil. Er den aldrig flyttet, bruger vi startdato fra opholdsperioden
+    info.append(
+        navn,
+        lavRaekke("Fødsel", formaterDato(gris.født)),
+        lavRaekke("I sti siden", formaterDato(gris.iStiSiden || gris.startdato))
+    );
+
+    // den del af cardet der først vises, når cardet er foldet ud
+    const handlinger = document.createElement("div");
+    handlinger.classList.add("gris-handlinger");
+
+    const flytKnap = document.createElement("button");
+    flytKnap.type = "button";
+    flytKnap.classList.add("action-btn");
+    flytKnap.textContent = "Flyt stald →";
+
+    // her bygges dropdownen med stalde og stier, når man trykker på "Flyt stald"
+    const flytListe = document.createElement("div");
+    flytListe.classList.add("flyt-liste");
+    flytListe.hidden = true;
+
+    const doedKnap = document.createElement("button");
+    doedKnap.type = "button";
+    doedKnap.classList.add("delete-btn");
+    doedKnap.textContent = "Registrer død";
+
+    // knapperne er grå, hvis brugeren ikke har rettigheden. Serveren tjekker det også, så det ikke kan omgås
+    flytKnap.disabled = !kanFlytte;
+    doedKnap.disabled = !kanSlette;
+
+    // lille tekst der fortæller hvorfor en knap er grå
+    const rettighedTekst = document.createElement("p");
+    rettighedTekst.classList.add("rettighed-tekst");
+    if (!kanFlytte) {
+        rettighedTekst.textContent = "Log ind for at flytte grise";
+    } else if (!kanSlette) {
+        rettighedTekst.textContent = "Kun en driftleder kan registrere en gris død";
+    } else {
+        rettighedTekst.hidden = true;
+    }
+
+    // fejlbesked fra serveren, fx hvis stien blev fuld i mellemtiden
+    const fejl = document.createElement("p");
+    fejl.classList.add("modal__error");
+    fejl.hidden = true;
+
+    handlinger.append(flytKnap, flytListe, doedKnap, rettighedTekst, fejl);
+    card.append(info, handlinger);
+
+    // klik på oplysningerne folder cardet ud eller ind.
+    // i profil-panelet på desktop er cardet altid åbent, så der gør vi det ikke
+    if (altidAaben) {
+        card.classList.add("is-open");
+    } else {
+        info.addEventListener("click", function () {
+            const varAabent = card.classList.contains("is-open");
+            // lukker alle cards, så kun ét er åbent ad gangen
+            liste.querySelectorAll(".gris-card").forEach(c => c.classList.remove("is-open"));
+            // hvis cardet ikke var åbent før, så åbner vi det nu
+            if (!varAabent) {
+                card.classList.add("is-open");
+            }
+        });
+    }
+
+    // klik på "Flyt stald" viser eller skjuler listen med stalde og stier
+    flytKnap.addEventListener("click", async function () {
+        if (!flytListe.hidden) {
+            flytListe.hidden = true;
+            return;
+        }
+        fejl.hidden = true;
+
+        // henter stalde og pladser på ny, så tallene er helt friske
+        const staldeRespons = await fetch("/hentStalde");
+        const stalde = await staldeRespons.json();
+
+        byggStaldeListe(flytListe, stalde, async function (nySti) {
+            // sender grisens id-nummer og den nye sti til serveren, som tjekker reglerne
+            const flytRespons = await fetch("/flytGris", {
+                method: "POST",
+                headers: {
+                    "content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    idNummer: gris.idNummer,
+                    stiId: nySti.id
+                })
+            });
+            // 401 betyder at man ikke er logget ind (mere), så siden genindlæses
+            if (flytRespons.status === 401) {
+                location.reload();
+                return;
+            }
+            if (!flytRespons.ok) {
+                // viser serverens besked, fx "stien er fuld"
+                fejl.textContent = await flytRespons.text();
+                fejl.hidden = false;
+                return;
+            }
+            // grisen står nu i en anden sti, så siden bygges forfra
+            efterAendring();
+        }, function (andenSti, stald) {
+            // grå hvis stien er fuld, hvis det er den sti grisen allerede står i,
+            // eller hvis grisen ikke må flyttes til den stald (listen kommer fra serveren)
+            return andenSti.ledige <= 0
+                || andenSti.id === gris.stiOpretGris
+                || !sti.tilladteStalde.includes(stald.id);
+        });
+        flytListe.hidden = false;
+    });
+
+    // klik på "Registrer død" åbner advarslen med grisens oplysninger
+    doedKnap.addEventListener("click", function () {
+        grisDerSkalSlettes = gris;
+        doedFejl = fejl;
+        efterDoed = efterAendring;
+        fejl.hidden = true;
+        document.getElementById("doed-gris").textContent = gris.idNummer + " " + gris.navnGris;
+        document.getElementById("doed-sti").textContent = sti.navn;
+        document.getElementById("doed-stald").textContent = sti.stald;
+        document.getElementById("doed-modal").showModal();
+    });
+
+    return card;
+}
 
 // sti-siden: henter grisene i den valgte sti og laver et card til hver
 async function hentSti() {
@@ -261,142 +410,13 @@ async function hentSti() {
 
     // et card pr. gris
     for (const gris of sti.grise) {
-        const card = document.createElement("div");
-        card.classList.add("gris-card");
-
-        // øverste del af cardet med oplysningerne. Et klik her folder cardet ud
-        const info = document.createElement("div");
-        info.classList.add("gris-info");
-
-        // overskriften på cardet er id-nummer og navn
-        const navn = document.createElement("h2");
-        navn.textContent = gris.idNummer + " " + gris.navnGris;
-
-        // "I sti siden" er datoen grisen blev flyttet hertil. Er den aldrig flyttet, bruger vi startdato fra opholdsperioden
-        info.append(
-            navn,
-            lavRaekke("Fødsel", formaterDato(gris.født)),
-            lavRaekke("I sti siden", formaterDato(gris.iStiSiden || gris.startdato))
-        );
-
-        // den del af cardet der først vises, når cardet er foldet ud
-        const handlinger = document.createElement("div");
-        handlinger.classList.add("gris-handlinger");
-
-        const flytKnap = document.createElement("button");
-        flytKnap.type = "button";
-        flytKnap.classList.add("action-btn");
-        flytKnap.textContent = "Flyt stald →";
-
-        // her bygges dropdownen med stalde og stier, når man trykker på "Flyt stald"
-        const flytListe = document.createElement("div");
-        flytListe.classList.add("flyt-liste");
-        flytListe.hidden = true;
-
-        const doedKnap = document.createElement("button");
-        doedKnap.type = "button";
-        doedKnap.classList.add("delete-btn");
-        doedKnap.textContent = "Registrer død";
-
-        // knapperne er grå, hvis brugeren ikke har rettigheden. Serveren tjekker det også, så det ikke kan omgås
-        flytKnap.disabled = !kanFlytte;
-        doedKnap.disabled = !kanSlette;
-
-        // lille tekst der fortæller hvorfor en knap er grå
-        const rettighedTekst = document.createElement("p");
-        rettighedTekst.classList.add("rettighed-tekst");
-        if (!kanFlytte) {
-            rettighedTekst.textContent = "Log ind for at flytte grise";
-        } else if (!kanSlette) {
-            rettighedTekst.textContent = "Kun en driftleder kan registrere en gris død";
-        } else {
-            rettighedTekst.hidden = true;
-        }
-
-        // fejlbesked fra serveren, fx hvis stien blev fuld i mellemtiden
-        const fejl = document.createElement("p");
-        fejl.classList.add("modal__error");
-        fejl.hidden = true;
-
-        handlinger.append(flytKnap, flytListe, doedKnap, rettighedTekst, fejl);
-        card.append(info, handlinger);
-
-        // klik på oplysningerne folder cardet ud eller ind
-        info.addEventListener("click", function () {
-            const varAabent = card.classList.contains("is-open");
-            // lukker alle cards, så kun ét er åbent ad gangen
-            liste.querySelectorAll(".gris-card").forEach(c => c.classList.remove("is-open"));
-            // hvis cardet ikke var åbent før, så åbner vi det nu
-            if (!varAabent) {
-                card.classList.add("is-open");
-            }
-        });
-
-        // klik på "Flyt stald" viser eller skjuler listen med stalde og stier
-        flytKnap.addEventListener("click", async function () {
-            if (!flytListe.hidden) {
-                flytListe.hidden = true;
-                return;
-            }
-            fejl.hidden = true;
-
-            // henter stalde og pladser på ny, så tallene er helt friske
-            const staldeRespons = await fetch("/hentStalde");
-            const stalde = await staldeRespons.json();
-
-            byggStaldeListe(flytListe, stalde, async function (nySti) {
-                // sender grisens id-nummer og den nye sti til serveren, som tjekker reglerne
-                const flytRespons = await fetch("/flytGris", {
-                    method: "POST",
-                    headers: {
-                        "content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        idNummer: gris.idNummer,
-                        stiId: nySti.id
-                    })
-                });
-                // 401 betyder at man ikke er logget ind (mere), så siden genindlæses
-                if (flytRespons.status === 401) {
-                    location.reload();
-                    return;
-                }
-                if (!flytRespons.ok) {
-                    // viser serverens besked, fx "stien er fuld"
-                    fejl.textContent = await flytRespons.text();
-                    fejl.hidden = false;
-                    return;
-                }
-                // grisen står nu i en anden sti, så siden bygges forfra
-                hentSti();
-            }, function (andenSti, stald) {
-                // grå hvis stien er fuld, hvis det er den sti grisen allerede står i,
-                // eller hvis grisen ikke må flyttes til den stald (listen kommer fra serveren)
-                return andenSti.ledige <= 0
-                    || andenSti.id === gris.stiOpretGris
-                    || !sti.tilladteStalde.includes(stald.id);
-            });
-            flytListe.hidden = false;
-        });
-
-        // klik på "Registrer død" åbner advarslen med grisens oplysninger
-        doedKnap.addEventListener("click", function () {
-            grisDerSkalSlettes = gris;
-            doedFejl = fejl;
-            fejl.hidden = true;
-            document.getElementById("doed-gris").textContent = gris.idNummer + " " + gris.navnGris;
-            document.getElementById("doed-sti").textContent = sti.navn;
-            document.getElementById("doed-stald").textContent = sti.stald;
-            document.getElementById("doed-modal").showModal();
-        });
-
-        liste.appendChild(card);
+        liste.appendChild(lavGrisCard(gris, sti, kanFlytte, kanSlette, liste, hentSti, false));
     }
 }
 // bygger siden når den indlæses
 hentSti();
 
-// advarslen når en gris registreres død. Findes kun på sti-siden
+// advarslen når en gris registreres død. Findes på sti-siden og på forsiden (desktop)
 const doedModal = document.getElementById("doed-modal");
 if (doedModal) {
     // annuller lukker advarslen uden at gøre noget
@@ -434,7 +454,7 @@ if (doedModal) {
         }
         grisDerSkalSlettes = null;
         // bygger siden forfra, så cardet er væk og pladserne er opdateret
-        hentSti();
+        efterDoed();
     });
 }
 

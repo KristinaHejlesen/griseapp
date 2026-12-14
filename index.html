@@ -6,25 +6,90 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Grise app</title>
     <link rel="stylesheet" href="./assets/CSS/style.css">
+    <!-- main.js skal stå først, derefter app.js og til sidst desktop.js (som bruger funktioner fra app.js) -->
     <script src="./assets/JS/main.js" defer></script>
     <script src="./assets/JS/app.js" defer></script>
+    <script src="./assets/JS/desktop.js" defer></script>
 </head>
 
-<body>
+<!-- klassen forside bruges af CSS til at lave desktop-layoutet kun her -->
+<body class="forside">
 
-    <div class="navbar">
-        <nav>
-            <ul>
-                <li><button id="hjem-knap"><a href="/">HJEM</a></button></li>
-                <li><button id="opret-gris-knap"><a href="/opretgris">OPRET GRIS</a></button></li>
-                <li><button id="login-knap">LOGIN</button></li>
-            </ul>
-        </nav>
-    </div>
-
-    <h1>Grise app</h1>
-
+    <!-- MOBIL: dropdowns med stalde og stier. Skjules på desktop -->
+    <h1 class="mobil-titel">Grise app</h1>
     <div id="stald-oversigt"></div>
+
+    <!-- DESKTOP: overblik til venstre og et panel til højre. Skjules på mobil -->
+    <main class="desktop-layout">
+        <section>
+            <h1 class="desktop-titel">Overblik</h1>
+            <div id="desktop-oversigt"></div>
+
+            <!-- forklaring til farverne på de ledige pladser -->
+            <div class="desktop-forklaring">
+                <span><i class="farve farve--gron"></i> Der er 10-6 pladser tilbage</span>
+                <span><i class="farve farve--orange"></i> Der er 5-4 pladser tilbage</span>
+                <span><i class="farve farve--roed"></i> Der er 3-0 pladser tilbage</span>
+            </div>
+        </section>
+
+        <!-- panelet viser enten opret gris (når ingen gris er valgt) eller en griseprofil (bygges af desktop.js) -->
+        <aside class="desktop-panel">
+            <div id="desktop-opret">
+                <h2 class="panel-overskrift">Opret gris</h2>
+                <form id="submitGrisData">
+                    <div class="card-label-and-input">
+                        <label for="navnGris">Navn:</label>
+                        <input id="navnGris" type="text" name="idgris" required>
+                    </div>
+
+                    <div class="card-label-and-input">
+                        <label for="født">Dato grisen er født:</label>
+                        <input id="født" type="date" name="født" required>
+                    </div>
+
+                    <div class="card-label-and-input">
+                        <label for="idNummer">Gris id-nummer:</label>
+                        <input id="idNummer" type="text" name="id" required>
+                    </div>
+
+                    <div class="card-label-and-input">
+                        <label for="startdato">Start dato</label>
+                        <input id="startdato" type="date" name="startdato">
+                    </div>
+
+                    <div class="card-label-and-input">
+                        <label for="slutdato">Slut dato</label>
+                        <input id="slutdato" type="date" name="slutDato">
+                    </div>
+
+                    <h3 class="header-card">Tildel sti</h3>
+
+                    <div id="stald-liste"></div>
+                    <p id="sti-fejl" hidden>Du skal vælge en sti</p>
+
+                    <button id="submitOpretgrisbtn" class="action-btn" type="submit">Opret gris</button>
+                </form>
+            </div>
+
+            <div id="desktop-profil" hidden></div>
+        </aside>
+    </main>
+
+    <!-- advarslen når en gris registreres død. Teksten udfyldes af app.js -->
+    <dialog id="doed-modal" class="modal">
+        <div class="doed-indhold">
+            <h2>Advarsel</h2>
+            <p>
+                Du er ved at registrere, at <strong id="doed-gris"></strong> er død.
+                Soen fjernes fra <strong id="doed-sti"></strong> i <strong id="doed-stald"></strong>,
+                og pladsen bliver ledig.
+            </p>
+            <p>Er du sikker på, at du vil fortsætte?</p>
+            <button type="button" id="doed-bekraeft" class="caution-btn">registrer død</button>
+            <button type="button" id="doed-annuller" class="delete-btn">Annuller</button>
+        </div>
+    </dialog>
 
 </body>
 

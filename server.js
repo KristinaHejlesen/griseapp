@@ -236,6 +236,19 @@ function haandter(req, res, url) {
                 }
             });
             break;
+        case "/assets/JS/desktop.js":
+            // læser desktop.js filen og sender det til browseren.
+            fs.readFile("./assets/JS/desktop.js", (error, data) => {
+                if (error) {
+                    res.writeHead(500);
+                    res.end("der er sket en fejl ved indlæsning af javascript fil");
+                } else {
+                    res.writeHead(200,
+                        { "Content-Type": "text/javascript" });
+                    res.end(data);
+                }
+            });
+            break;
         case "/assets/JS/main.js":
             // læser main.js filen og sender det til browseren.
             fs.readFile("./assets/JS/main.js", (error, data) => {
@@ -412,6 +425,38 @@ function haandter(req, res, url) {
                 });
             } else {
                 // fortæller browseren at kun GET er tilladt
+                res.writeHead(405);
+                res.end("kun GET metode er tilladt");
+            }
+            break;
+
+        // alle stalde med alle stier OG de grise der står i hver sti. Bruges af desktop-overblikket på forsiden
+        case "/hentOverblik":
+            if (req.method === "GET") {
+                hentStaldeMedPladser((error, stalde) => {
+                    if (error) {
+                        res.writeHead(500);
+                        res.end("stalde kan ikke hentes");
+                        return;
+                    }
+                    fs.readFile("./gris.json", (error, data) => {
+                        if (error) {
+                            res.writeHead(500);
+                            res.end("gris data kan ikke hentes");
+                            return;
+                        }
+                        const grise = JSON.parse(data);
+                        // lægger en liste med grise ind på hver sti
+                        for (const stald of stalde) {
+                            for (const sti of stald.stier) {
+                                sti.grise = grise.filter(g => g.stiOpretGris === sti.id);
+                            }
+                        }
+                        res.writeHead(200, { "Content-Type": "application/json" });
+                        res.end(JSON.stringify(stalde));
+                    });
+                });
+            } else {
                 res.writeHead(405);
                 res.end("kun GET metode er tilladt");
             }
@@ -708,6 +753,19 @@ function haandter(req, res, url) {
 
         // hvis alle case's fejler, så er default at serveren skal udsende en fejl 404 at siden ikke er fundet.
         default:
+            // svg-ikonerne i assets/img. Vi tillader kun filnavne uden skråstreg og som slutter på .svg, så ingen kan hente andre filer
+            if (/^\/assets\/img\/[\w.-]+\.svg$/.test(url.pathname)) {
+                fs.readFile("." + url.pathname, (error, data) => {
+                    if (error) {
+                        res.writeHead(404);
+                        res.end("ikonet blev ikke fundet");
+                    } else {
+                        res.writeHead(200, { "Content-Type": "image/svg+xml" });
+                        res.end(data);
+                    }
+                });
+                break;
+            }
             res.writeHead(404);
             res.end("siden blev ikke fundet");
     }

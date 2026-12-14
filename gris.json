@@ -13,14 +13,16 @@
     "født": "2026-12-01",
     "startdato": "2026-12-17",
     "slutdato": "2026-12-17",
-    "stiOpretGris": "gyltestald-1"
+    "stiOpretGris": "loebsstald-1",
+    "iStiSiden": "2026-12-14"
   },
   {
-    "navnGris": "Mike",
-    "idNummer": "48",
-    "født": "2026-08-12",
+    "navnGris": "Mathilde",
+    "idNummer": "102",
+    "født": "2026-11-04",
     "startdato": "2026-12-01",
-    "slutdato": "2026-12-26",
-    "stiOpretGris": "gyltestald-1"
+    "slutdato": "2026-12-31",
+    "stiOpretGris": "loebsstald-2",
+    "iStiSiden": "2026-12-14"
   }
 ]
