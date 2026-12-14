@@ -5,6 +5,4 @@ function formaterDato(dato) {
     return dato.split("-").reverse().join("/");
 }
 
-module.exports = {
-    formaterDato
-};
+module.exports = formaterDato;
